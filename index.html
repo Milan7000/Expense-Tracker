@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseWise - Smart Expense Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-wallet"></i>
+                <span>ExpenseWise</span>
+            </div>
+            <div class="header-actions">
+                <button id="export-btn" class="btn btn-outline btn-sm" title="Export CSV">
+                    <i class="fas fa-download"></i>
+                    <span class="btn-text">Export</span>
+                </button>
+                <button id="theme-toggle" class="btn btn-icon" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Balance Overview Cards -->
+        <section class="balance-section">
+            <div class="balance-card balance-total">
+                <div class="balance-card-icon">
+                    <i class="fas fa-scale-balanced"></i>
+                </div>
+                <div class="balance-card-info">
+                    <span class="balance-label">Total Balance</span>
+                    <span class="balance-amount" id="total-balance">₹0.00</span>
+                </div>
+            </div>
+            <div class="balance-card balance-income">
+                <div class="balance-card-icon">
+                    <i class="fas fa-arrow-trend-up"></i>
+                </div>
+                <div class="balance-card-info">
+                    <span class="balance-label">Total Income</span>
+                    <span class="balance-amount" id="total-income">₹0.00</span>
+                </div>
+            </div>
+            <div class="balance-card balance-expense">
+                <div class="balance-card-icon">
+                    <i class="fas fa-arrow-trend-down"></i>
+                </div>
+                <div class="balance-card-info">
+                    <span class="balance-label">Total Expenses</span>
+                    <span class="balance-amount" id="total-expenses">₹0.00</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Budget Alert -->
+        <section class="budget-alert-section" id="budget-alert-section" style="display: none;">
+            <div class="budget-alert" id="budget-alert">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="budget-alert-text"></span>
+                <button class="btn btn-icon btn-sm" id="close-budget-alert">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Budget Setting -->
+        <section class="budget-section">
+            <div class="budget-container">
+                <div class="budget-header">
+                    <h3><i class="fas fa-bullseye"></i> Monthly Budget</h3>
+                    <div class="budget-input-group">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" id="budget-input" placeholder="Set budget limit" min="0" step="0.01">
+                        <button id="set-budget-btn" class="btn btn-primary btn-sm">Set</button>
+                    </div>
+                </div>
+                <div class="budget-progress-container" id="budget-progress-container" style="display: none;">
+                    <div class="budget-progress-bar">
+                        <div class="budget-progress-fill" id="budget-progress-fill"></div>
+                    </div>
+                    <div class="budget-progress-info">
+                        <span id="budget-spent">₹0 spent</span>
+                        <span id="budget-remaining">₹0 remaining</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="content-grid">
+            <!-- Left Column - Add Transaction Form -->
+            <section class="form-section">
+                <div class="section-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-plus-circle"></i>
+                        Add Transaction
+                    </h2>
+                    <form id="transaction-form" class="transaction-form">
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-pen input-icon"></i>
+                                <input type="text" id="description" placeholder="e.g., Grocery Shopping" required
+                                    maxlength="50">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="amount">Amount (₹)</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-rupee-sign input-icon"></i>
+                                <input type="number" id="amount" placeholder="0.00" step="0.01" min="0.01" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Transaction Type</label>
+                            <div class="type-toggle">
+                                <label class="type-option income-option">
+                                    <input type="radio" name="type" value="income" required>
+                                    <span class="type-btn">
+                                        <i class="fas fa-plus"></i> Income
+                                    </span>
+                                </label>
+                                <label class="type-option expense-option">
+                                    <input type="radio" name="type" value="expense" checked>
+                                    <span class="type-btn">
+                                        <i class="fas fa-minus"></i> Expense
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-tag input-icon"></i>
+                                <select id="category" required>
+                                    <option value="">Select Category</option>
+                                    <optgroup label="Income">
+                                        <option value="Salary">💰 Salary</option>
+                                        <option value="Freelance">💻 Freelance</option>
+                                        <option value="Investment">📈 Investment</option>
+                                        <option value="Other Income">💵 Other Income</option>
+                                    </optgroup>
+                                    <optgroup label="Expenses">
+                                        <option value="Food">🍔 Food & Dining</option>
+                                        <option value="Travel">✈️ Travel</option>
+                                        <option value="Shopping">🛍️ Shopping</option>
+                                        <option value="Bills">📄 Bills & Utilities</option>
+                                        <option value="Entertainment">🎬 Entertainment</option>
+                                        <option value="Health">🏥 Health</option>
+                                        <option value="Education">📚 Education</option>
+                                        <option value="Transport">🚗 Transport</option>
+                                        <option value="Other">📦 Other</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-calendar input-icon"></i>
+                                <input type="date" id="date" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-plus"></i>
+                            Add Transaction
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Right Column - Transaction List & Charts -->
+            <section class="transactions-section">
+                <!-- Charts -->
+                <div class="section-card charts-card">
+                    <div class="charts-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-chart-pie"></i>
+                            Analytics
+                        </h2>
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" data-chart="doughnut">
+                                <i class="fas fa-chart-pie"></i>
+                            </button>
+                            <button class="chart-tab" data-chart="bar">
+                                <i class="fas fa-chart-bar"></i>
+                            </button>
+                            <button class="chart-tab" data-chart="line">
+                                <i class="fas fa-chart-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="charts-container">
+                        <div class="chart-wrapper active" id="doughnut-chart-wrapper">
+                            <canvas id="doughnut-chart"></canvas>
+                            <p class="chart-empty" id="doughnut-empty">No data to display</p>
+                        </div>
+                        <div class="chart-wrapper" id="bar-chart-wrapper">
+                            <canvas id="bar-chart"></canvas>
+                            <p class="chart-empty" id="bar-empty">No data to display</p>
+                        </div>
+                        <div class="chart-wrapper" id="line-chart-wrapper">
+                            <canvas id="line-chart"></canvas>
+                            <p class="chart-empty" id="line-empty">No data to display</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Summary -->
+                <div class="section-card monthly-summary-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-calendar-alt"></i>
+                        Monthly Summary
+                    </h2>
+                    <div class="month-selector">
+                        <button id="prev-month" class="btn btn-icon btn-sm">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span id="current-month-display">January 2024</span>
+                        <button id="next-month" class="btn btn-icon btn-sm">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="monthly-stats" id="monthly-stats">
+                        <div class="monthly-stat">
+                            <span class="stat-label">Income</span>
+                            <span class="stat-value income-color" id="monthly-income">₹0.00</span>
+                        </div>
+                        <div class="monthly-stat">
+                            <span class="stat-label">Expenses</span>
+                            <span class="stat-value expense-color" id="monthly-expenses">₹0.00</span>
+                        </div>
+                        <div class="monthly-stat">
+                            <span class="stat-label">Net</span>
+                            <span class="stat-value" id="monthly-net">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions List -->
+                <div class="section-card transactions-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-list"></i>
+                        Transactions
+                    </h2>
+
+                    <!-- Search and Filter -->
+                    <div class="filter-bar">
+                        <div class="search-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="search-input" placeholder="Search transactions...">
+                        </div>
+                        <div class="filter-group">
+                            <select id="filter-category" class="filter-select">
+                                <option value="all">All Categories</option>
+                                <option value="Salary">💰 Salary</option>
+                                <option value="Freelance">💻 Freelance</option>
+                                <option value="Investment">📈 Investment</option>
+                                <option value="Other Income">💵 Other Income</option>
+                                <option value="Food">🍔 Food</option>
+                                <option value="Travel">✈️ Travel</option>
+                                <option value="Shopping">🛍️ Shopping</option>
+                                <option value="Bills">📄 Bills</option>
+                                <option value="Entertainment">🎬 Entertainment</option>
+                                <option value="Health">🏥 Health</option>
+                                <option value="Education">📚 Education</option>
+                                <option value="Transport">🚗 Transport</option>
+                                <option value="Other">📦 Other</option>
+                            </select>
+                            <select id="filter-type" class="filter-select">
+                                <option value="all">All Types</option>
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                            <select id="sort-by" class="filter-select">
+                                <option value="date-desc">Newest First</option>
+                                <option value="date-asc">Oldest First</option>
+                                <option value="amount-desc">Highest Amount</option>
+                                <option value="amount-asc">Lowest Amount</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Transaction List -->
+                    <div class="transactions-list" id="transactions-list">
+                        <div class="empty-state" id="empty-state">
+                            <i class="fas fa-receipt"></i>
+                            <p>No transactions yet</p>
+                            <span>Start by adding your first transaction!</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="delete-modal">
+        <div class="modal">
+            <div class="modal-icon">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <h3>Delete Transaction?</h3>
+            <p>This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="cancel-delete">Cancel</button>
+                <button class="btn btn-danger" id="confirm-delete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="storage.js"></script>
+    <script src="charts.js"></script>
+    <script src="filters.js"></script>
+    <script src="export.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
